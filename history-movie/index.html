@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>History of Color in Art — historymovie.dcr (Director 6 Recreation)</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <a href="../" style="color:#ab9c80;text-decoration:none;font-size:12px;border:1px solid #382e1d;border-radius:999px;padding:3px 9px;margin-right:2px;white-space:nowrap;flex-shrink:0;">← Archive</a>
+        <h1>History of Color in Art</h1>
+        <span class="subtitle">15,000 BC – 1925 AD · Director 6 Shockwave Recreation</span>
+      </div>
+      <div class="status-pill" aria-live="polite">
+        <span class="dot"></span>
+        <span id="eraDate" class="era-date">Intro</span>
+        <span class="era-sep">·</span>
+        <span id="eraTitle" class="era-title">History of Color in Art</span>
+      </div>
+    </header>
+
+    <section id="stageShell" class="stage-shell">
+      <canvas id="stage" width="640" height="480" aria-label="History of Color in Art interactive timeline"></canvas>
+
+      <div id="splash" class="splash">
+        <span class="splash-kicker">15,000 BC – 1925 AD · 74 Original Paintings &amp; Pigment Palettes</span>
+        <h2>History of Color in Art</h2>
+        <p>
+          Travel from Lascaux cave pigments through Ancient Egypt, the Renaissance, Chiaroscuro,
+          Impressionism, Fauvism, Cubism, and Abstraction — reconstructed directly from
+          <code>historymovie.dcr</code> with all 74 original artworks and 152 typography blocks.
+        </p>
+        <div class="progress-wrap" id="progressWrap">
+          <div class="progress-bar" id="progressBar"></div>
+        </div>
+        <button id="startBtn" class="start-btn" disabled>Loading Gallery…</button>
+      </div>
+
+      <div id="extModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal-card">
+          <h3 id="modalTitle">Original Course Navigation</h3>
+          <p id="modalBody"></p>
+          <div class="modal-actions">
+            <button id="modalClose" class="btn active">Continue Exploring</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="controls" aria-label="Timeline controls">
+      <div class="ctrl-row">
+        <div class="btn-group">
+          <button id="btnIntro" class="btn active" title="Return to opening Maurice Denis quote (Home)">Intro</button>
+          <button id="btnEarlier" class="btn" title="Step earlier in time (←)">← Earlier</button>
+          <button id="btnLater" class="btn" title="Step later in time (→)">Later →</button>
+        </div>
+        <div class="btn-group">
+          <span id="stepCounter" class="scrubber-label">1 / 40</span>
+          <button id="btnFullscreen" class="btn" title="Toggle fullscreen">Fullscreen</button>
+        </div>
+      </div>
+
+      <div class="timeline-box">
+        <div class="scrubber-row">
+          <span class="scrubber-label">15,000 BC</span>
+          <input id="eraSlider" type="range" min="0" max="39" value="0" aria-label="Scrub art history timeline" />
+          <span class="scrubber-label">1925 AD</span>
+        </div>
+        <div class="jump-row" aria-label="Quick jump to major art movements">
+          <button class="jump-btn" data-frame="147">Cave Art</button>
+          <button class="jump-btn" data-frame="144">Egypt</button>
+          <button class="jump-btn" data-frame="142">Greece &amp; Rome</button>
+          <button class="jump-btn" data-frame="132">Giotto</button>
+          <button class="jump-btn" data-frame="117">Leonardo</button>
+          <button class="jump-btn" data-frame="109">Caravaggio</button>
+          <button class="jump-btn" data-frame="88">Rembrandt</button>
+          <button class="jump-btn" data-frame="78">Goya</button>
+          <button class="jump-btn" data-frame="62">Monet</button>
+          <button class="jump-btn" data-frame="56">Van Gogh</button>
+          <button class="jump-btn" data-frame="46">Picasso</button>
+          <button class="jump-btn" data-frame="34">Kandinsky</button>
+          <button class="jump-btn" data-frame="21">Miró</button>
+        </div>
+      </div>
+    </section>
+
+    <p class="hint">
+      Click the on-stage <strong>earlier / later</strong> arrows (or press <strong>← / →</strong>), hover any date along the bottom of the stage to preview its masterpieces and pigment palette, or scrub the timeline above.
+    </p>
+  </main>
+
+  <script type="module">
+    import { HistoryEngine } from "./engine.js";
+
+    const canvas = document.getElementById("stage");
+    const stageShell = document.getElementById("stageShell");
+    const splash = document.getElementById("splash");
+    const progressBar = document.getElementById("progressBar");
+    const progressWrap = document.getElementById("progressWrap");
+    const startBtn = document.getElementById("startBtn");
+
+    const eraDate = document.getElementById("eraDate");
+    const eraTitle = document.getElementById("eraTitle");
+    const stepCounter = document.getElementById("stepCounter");
+    const eraSlider = document.getElementById("eraSlider");
+
+    const btnIntro = document.getElementById("btnIntro");
+    const btnEarlier = document.getElementById("btnEarlier");
+    const btnLater = document.getElementById("btnLater");
+    const btnFullscreen = document.getElementById("btnFullscreen");
+    const jumpBtns = Array.from(document.querySelectorAll(".jump-btn"));
+
+    const extModal = document.getElementById("extModal");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalBody = document.getElementById("modalBody");
+    const modalClose = document.getElementById("modalClose");
+
+    const engine = new HistoryEngine(canvas, {
+      onStateChange({ era, eraIndex, eraCount }) {
+        eraDate.textContent = era.date;
+        eraTitle.textContent = era.title;
+        stepCounter.textContent = `${eraIndex + 1} / ${eraCount}`;
+        eraSlider.max = String(Math.max(0, eraCount - 1));
+        eraSlider.value = String(eraIndex);
+        btnIntro.classList.toggle("active", era.frame === 150);
+        btnEarlier.disabled = eraIndex <= 0;
+        btnLater.disabled = eraIndex >= eraCount - 1;
+        for (const jb of jumpBtns) {
+          jb.classList.toggle("active", parseInt(jb.dataset.frame, 10) === era.frame);
+        }
+      },
+      onExternalLink(title, msg) {
+        modalTitle.textContent = title;
+        modalBody.textContent = msg;
+        extModal.classList.remove("hidden");
+      }
+    });
+
+    window.historyEngine = engine;
+
+    engine.load((p) => {
+      progressBar.style.width = `${Math.round(p * 100)}%`;
+    }).then(() => {
+      progressWrap.style.opacity = "0.25";
+      startBtn.disabled = false;
+      startBtn.textContent = "Enter Gallery";
+    });
+
+    function begin() {
+      splash.classList.add("hidden");
+      engine.start();
+    }
+
+    startBtn.addEventListener("click", begin);
+    btnIntro.addEventListener("click", () => { if (!engine.playing) begin(); engine.jumpToEra(150); });
+    btnEarlier.addEventListener("click", () => { if (!engine.playing) begin(); engine.stepEarlier(); });
+    btnLater.addEventListener("click", () => { if (!engine.playing) begin(); engine.stepLater(); });
+    btnFullscreen.addEventListener("click", () => {
+      if (!document.fullscreenElement) stageShell.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    });
+
+    eraSlider.addEventListener("input", () => {
+      if (!engine.playing) begin();
+      const eras = engine.movie?.eras || [];
+      const idx = parseInt(eraSlider.value, 10);
+      if (eras[idx]) engine.jumpToEra(eras[idx].frame);
+    });
+
+    for (const jb of jumpBtns) {
+      jb.addEventListener("click", () => {
+        if (!engine.playing) begin();
+        engine.jumpToEra(parseInt(jb.dataset.frame, 10));
+      });
+    }
+
+    modalClose.addEventListener("click", () => extModal.classList.add("hidden"));
+    extModal.addEventListener("click", (e) => {
+      if (e.target === extModal) extModal.classList.add("hidden");
+    });
+  </script>
+</body>
+</html>
