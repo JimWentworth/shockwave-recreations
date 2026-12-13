@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Classic Shockwave Archive — HTML5 Recreations</title>
+  <style>
+    :root {
+      --bg: #0c0b09;
+      --surface: #151310;
+      --surface-hover: #1d1914;
+      --border: #2f281f;
+      --border-hi: #6e5932;
+      --text: #f2ece0;
+      --muted: #a99d88;
+      --gold: #ffcc00;
+      --gold-dim: #cfa01e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background: radial-gradient(circle at 50% 10%, #1d1812 0%, #0d0b09 62%, #070605 100%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 48px 24px 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 36px;
+    }
+
+    .hero {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .kicker {
+      font-size: 11px;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--gold-dim);
+    }
+
+    .hero h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(28px, 4.4vw, 42px);
+      font-weight: 400;
+      color: var(--gold);
+      letter-spacing: 0.015em;
+    }
+
+    .hero p {
+      max-width: 640px;
+      font-size: 15px;
+      line-height: 1.65;
+      color: #d6ccba;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 22px;
+    }
+
+    .card {
+      display: flex;
+      flex-direction: column;
+      text-decoration: none;
+      color: inherit;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.2s ease, background 0.18s ease;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: var(--border-hi);
+      background: var(--surface-hover);
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 204, 0, 0.14);
+    }
+
+    .thumb {
+      position: relative;
+      aspect-ratio: 4 / 3;
+      background: #050505;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* Colorado split preview */
+    .thumb-colorado {
+      background:
+        linear-gradient(rgba(10, 9, 7, 0.42), rgba(10, 9, 7, 0.52)),
+        url("colorado-movie/assets/bmp_1.png") center / cover no-repeat;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 16px;
+      align-items: center;
+    }
+
+    .thumb-colorado img {
+      width: 100%;
+      height: 76%;
+      object-fit: cover;
+      border: 1px solid rgba(255, 204, 0, 0.55);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.7);
+    }
+
+    /* SLR B&W preview */
+    .thumb-slr {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 45%, #1d1d1d 0%, #050505 78%);
+    }
+
+    .thumb-slr img {
+      height: 100%;
+      width: 100%;
+      object-fit: cover;
+      filter: contrast(1.06);
+    }
+
+    /* Shape Movie graphic preview */
+    .thumb-shape {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 22px;
+      background: radial-gradient(circle at 35% 50%, #1d1111 0%, #090909 75%);
+    }
+
+    .thumb-shape .circle-img {
+      width: 38%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      border-radius: 50%;
+      filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.7));
+    }
+
+    .thumb-shape .glyph-img {
+      width: 48%;
+      height: auto;
+      background: #fff;
+      padding: 8px;
+      border-radius: 6px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.7);
+    }
+
+    .badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      z-index: 2;
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold);
+      background: rgba(12, 11, 9, 0.82);
+      border: 1px solid rgba(255, 204, 0, 0.35);
+      border-radius: 999px;
+      padding: 3px 10px;
+      backdrop-filter: blur(4px);
+    }
+
+    .card-body {
+      padding: 18px 20px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .card-body h2 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 20px;
+      font-weight: 400;
+      color: var(--text);
+    }
+
+    .card-body p {
+      font-size: 13.5px;
+      line-height: 1.58;
+      color: #cfc5b3;
+      flex: 1;
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .chip {
+      font-size: 11px;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px 8px;
+    }
+
+    .cta {
+      margin-top: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--gold);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .card:hover .cta {
+      text-decoration: underline;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 20px;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <span class="kicker">Macromedia Director 6 &amp; 8 · HTML5 Preservation</span>
+      <h1>Classic Shockwave Archive</h1>
+      <p>
+        Three classic Shockwave (<code>.dcr</code>) interactive works reconstructed directly from their
+        original Director Score frames, bitmaps, rich-text typography, Lingo scripts, and audio tracks
+        to run natively in modern browsers.
+      </p>
+    </header>
+
+    <section class="grid" aria-label="Interactive Shockwave Movies">
+      <a class="card" href="./colorado-movie/">
+        <div class="thumb thumb-colorado">
+          <span class="badge">Director 6 · 432 Frames</span>
+          <img src="colorado-movie/assets/bmp_12.png" alt="Idaho Springs 1996 modern color photograph" />
+          <img src="colorado-movie/assets/bmp_11.png" alt="Idaho Springs 1901 historic photograph" />
+        </div>
+        <div class="card-body">
+          <h2>Colorado: Then and Now</h2>
+          <p>
+            <em>Earth Into Artifact</em> — explore seven Colorado towns across archival historic photos and
+            1996 rephotographs, with an interactive relief map, sliding <em>The Past</em> &amp; <em>Then and Now</em>
+            menus, Pixel Dissolves, and original SFX.
+          </p>
+          <div class="meta">
+            <span class="chip">14 Original Photos</span>
+            <span class="chip">136 Lingo Scripts</span>
+            <span class="chip">Web Audio SFX</span>
+          </div>
+          <span class="cta">Launch Colorado →</span>
+        </div>
+      </a>
+
+      <a class="card" href="./slr-movie/">
+        <div class="thumb thumb-slr">
+          <span class="badge">Director 8 · Interactive Optics</span>
+          <img src="slr-movie/assets/bmp_1.png" alt="Black and white photograph from Mastering the Light" />
+        </div>
+        <div class="card-body">
+          <h2>SLR — Mastering the Light</h2>
+          <p>
+            An interactive 35mm SLR photography guide featuring five live optical viewfinder simulations —
+            aperture depth-of-field bokeh, shutter motion blur, exposure meter, focal length, and metering modes.
+          </p>
+          <div class="meta">
+            <span class="chip">5 Live Viewfinders</span>
+            <span class="chip">Original Audio</span>
+            <span class="chip">HTML5 Canvas</span>
+          </div>
+          <span class="cta">Launch SLR →</span>
+        </div>
+      </a>
+
+      <a class="card" href="./shape-movie/">
+        <div class="thumb thumb-shape">
+          <span class="badge">Director 6 · Design Essay</span>
+          <img class="circle-img" src="shape-movie/assets/bmp_11.png" alt="Geometric red circle motif from Shape Movie" />
+          <img class="glyph-img" src="shape-movie/assets/bmp_116.png" alt="Figure-ground motif from Shape Movie" />
+        </div>
+        <div class="card-body">
+          <h2>Shape Movie</h2>
+          <p>
+            An interactive visual-design exploration of figure-ground, geometric vs. organic shape, and
+            composition — featuring 280+ original bitmaps and typography scored to a normalized Web Audio soundtrack.
+          </p>
+          <div class="meta">
+            <span class="chip">280+ Original Assets</span>
+            <span class="chip">3 Music Tracks</span>
+            <span class="chip">Full Score Engine</span>
+          </div>
+          <span class="cta">Launch Shape Movie →</span>
+        </div>
+      </a>
+    </section>
+
+    <footer>
+      Built with pure HTML5 Canvas, ES Modules, and Web Audio API — no Flash or Shockwave plugin required.
+    </footer>
+  </main>
+</body>
+</html>

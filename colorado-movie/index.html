@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Colorado: Then and Now — Earth Into Artifact</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <a href="../" style="color:#a69982;text-decoration:none;font-size:12px;border:1px solid #332a1e;border-radius:999px;padding:3px 9px;margin-right:2px;white-space:nowrap;flex-shrink:0;">← Archive</a>
+        <h1>Colorado: Then and Now</h1>
+        <span class="subtitle">Earth Into Artifact · Director 6 Shockwave Recreation</span>
+      </div>
+      <div class="status-pill" aria-live="polite">
+        <span class="dot"></span>
+        <span id="locName">Colorado Map</span>
+        <span id="frameBadge" class="frame-badge">F1 / 432</span>
+      </div>
+    </header>
+
+    <section id="stageShell" class="stage-shell">
+      <canvas id="stage" width="640" height="480" aria-label="Colorado Then and Now interactive stage"></canvas>
+
+      <div id="splash" class="splash">
+        <span class="splash-kicker">Historic Survey · 1996 Rephotography</span>
+        <h2>Colorado: Then and Now</h2>
+        <p>
+          Explore seven historic Colorado locations comparing archival late-19th and early-20th century
+          photographs with 1996 rephotographs — reconstructed directly from <code>colorado.dcr</code>
+          with all original photos, typography, transitions, and sound effects.
+        </p>
+        <div class="progress-wrap" id="progressWrap">
+          <div class="progress-bar" id="progressBar"></div>
+        </div>
+        <button id="startBtn" class="start-btn" disabled>Loading Archive…</button>
+      </div>
+
+      <div id="extModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal-card">
+          <h3 id="modalTitle">External Shockwave Link</h3>
+          <p id="modalBody"></p>
+          <div class="modal-actions">
+            <button id="modalClose" class="btn active">Return to Map</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="controls" aria-label="Navigation controls">
+      <div class="ctrl-row">
+        <div class="btn-group">
+          <button id="btnMap" class="btn active" title="Return to Colorado relief map (Esc)">Colorado Map</button>
+          <button id="btnEssay" class="btn" title="Read 'Earth Into Artifact' essay">Earth Into Artifact</button>
+          <button id="btnHotspots" class="btn" title="Reveal the 7 hidden town hotspots on the Colorado map">Show Towns</button>
+        </div>
+        <div class="btn-group">
+          <button id="btnSound" class="btn active" title="Toggle original typewriter & whoosh SFX">Sound: On</button>
+          <button id="btnFullscreen" class="btn" title="Toggle fullscreen">Fullscreen</button>
+        </div>
+      </div>
+
+      <nav class="town-strip" aria-label="Quick jump to Colorado locations">
+        <span class="town-label">Locations</span>
+        <button class="town-btn" data-frame="3" data-key="Idaho Springs">Idaho Springs</button>
+        <button class="town-btn" data-frame="51" data-key="Golden">Golden</button>
+        <button class="town-btn" data-frame="101" data-key="Glenwood Springs">Glenwood Springs</button>
+        <button class="town-btn" data-frame="152" data-key="Georgetown">Georgetown</button>
+        <button class="town-btn" data-frame="213" data-key="Carbondale">Carbondale</button>
+        <button class="town-btn" data-frame="263" data-key="Central City">Central City</button>
+        <button class="town-btn" data-frame="313" data-key="Garden of the Gods">Garden of the Gods</button>
+      </nav>
+    </section>
+
+    <p class="hint">
+      Hover across the Colorado relief map to reveal hidden town names, click a town to view its photograph,
+      and hover the upper-right thumbnail inside any town to slide out <strong>THE PAST</strong> and <strong>THEN AND NOW</strong> views.
+    </p>
+  </main>
+
+  <script type="module">
+    import { ColoradoEngine } from "./engine.js";
+
+    const canvas = document.getElementById("stage");
+    const stageShell = document.getElementById("stageShell");
+    const splash = document.getElementById("splash");
+    const progressBar = document.getElementById("progressBar");
+    const progressWrap = document.getElementById("progressWrap");
+    const startBtn = document.getElementById("startBtn");
+    const locName = document.getElementById("locName");
+    const frameBadge = document.getElementById("frameBadge");
+
+    const btnMap = document.getElementById("btnMap");
+    const btnEssay = document.getElementById("btnEssay");
+    const btnHotspots = document.getElementById("btnHotspots");
+    const btnSound = document.getElementById("btnSound");
+    const btnFullscreen = document.getElementById("btnFullscreen");
+    const townButtons = Array.from(document.querySelectorAll(".town-btn"));
+
+    const extModal = document.getElementById("extModal");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalBody = document.getElementById("modalBody");
+    const modalClose = document.getElementById("modalClose");
+
+    const engine = new ColoradoEngine(canvas, {
+      onStateChange({ frame, location, soundOn, showHotspots }) {
+        locName.textContent = location;
+        frameBadge.textContent = `F${frame} / 432`;
+        btnMap.classList.toggle("active", frame === 1);
+        btnEssay.classList.toggle("active", frame >= 202 && frame <= 204);
+        btnHotspots.classList.toggle("active", showHotspots);
+        btnHotspots.textContent = showHotspots ? "Hide Towns" : "Show Towns";
+        btnSound.classList.toggle("active", soundOn);
+        btnSound.textContent = soundOn ? "Sound: On" : "Sound: Off";
+
+        for (const tb of townButtons) {
+          const key = tb.dataset.key;
+          tb.classList.toggle("active", location.startsWith(key));
+        }
+      },
+      onExternalLink(title, msg) {
+        modalTitle.textContent = title;
+        modalBody.textContent = msg;
+        extModal.classList.remove("hidden");
+      }
+    });
+
+    window.coloradoEngine = engine;
+
+    engine.load((p) => {
+      progressBar.style.width = `${Math.round(p * 100)}%`;
+    }).then(() => {
+      progressWrap.style.opacity = "0.25";
+      startBtn.disabled = false;
+      startBtn.textContent = "Enter Colorado";
+    });
+
+    function begin() {
+      splash.classList.add("hidden");
+      engine.start();
+    }
+
+    startBtn.addEventListener("click", begin);
+    btnMap.addEventListener("click", () => { if (!engine.playing) begin(); engine.go(1); });
+    btnEssay.addEventListener("click", () => { if (!engine.playing) begin(); engine.go(202); });
+    btnHotspots.addEventListener("click", () => {
+      if (!engine.playing) begin();
+      if (engine.currentFrame !== 1) engine.go(1);
+      engine.toggleHotspots();
+    });
+    btnSound.addEventListener("click", () => engine.toggleSound());
+    btnFullscreen.addEventListener("click", () => {
+      if (!document.fullscreenElement) stageShell.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    });
+
+    for (const tb of townButtons) {
+      tb.addEventListener("click", () => {
+        if (!engine.playing) begin();
+        engine.go(parseInt(tb.dataset.frame, 10));
+      });
+    }
+
+    modalClose.addEventListener("click", () => extModal.classList.add("hidden"));
+    extModal.addEventListener("click", (e) => {
+      if (e.target === extModal) extModal.classList.add("hidden");
+    });
+  </script>
+</body>
+</html>

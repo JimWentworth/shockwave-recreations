@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mastering the Light — SLR.dcr (Director 8 Recreation)</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <a href="../" style="color:#a0a4ad;text-decoration:none;font-size:12px;border:1px solid #2e323c;border-radius:999px;padding:3px 9px;margin-right:4px;">← Archive</a>
+        <span class="brand-led"></span>
+        <span class="brand-title">Mastering the Light</span>
+        <span class="brand-sub">A Short Course in Photography · SLR.dcr Recreation</span>
+      </div>
+      <div class="status-pill">
+        <span class="status-section" id="statusSection">Intro</span>
+        <span class="status-frame" id="statusFrame">Frame 1</span>
+      </div>
+    </header>
+
+    <main class="stage-shell" id="stageShell">
+      <canvas id="stage" width="640" height="480"></canvas>
+
+      <div class="overlay" id="splashOverlay">
+        <div class="splash-title">Mastering the Light</div>
+        <div class="splash-sub">A Short Course in Photography · Standard 35mm Camera Techniques</div>
+        <div class="progress-track" id="progressTrack">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="splash-actions">
+          <button class="btn-primary" id="startBtn" disabled>Loading assets…</button>
+          <button class="btn-secondary" id="skipBtn" disabled>Skip to Menu</button>
+        </div>
+        <div class="splash-hint">Cue-point-synced intro with shutter sound · Click menu items or viewfinder meter controls</div>
+      </div>
+    </main>
+
+    <footer class="controls">
+      <div class="ctrl-group">
+        <button class="ctrl-btn" id="replayBtn">↺ Replay Intro</button>
+        <button class="ctrl-btn" data-jump="50" data-sec="Main Menu">Main Menu</button>
+      </div>
+
+      <div class="ctrl-group" id="sectionBtns">
+        <button class="ctrl-btn" data-jump="55" data-sec="Aperture Priority">Aperture</button>
+        <button class="ctrl-btn" data-jump="65" data-sec="Shutter Speeds">Shutter</button>
+        <button class="ctrl-btn" data-jump="75" data-sec="Depth of Field">Depth</button>
+        <button class="ctrl-btn" data-jump="85" data-sec="Composition">Composition</button>
+        <button class="ctrl-btn" data-jump="95" data-sec="Metering">Metering</button>
+      </div>
+
+      <div class="ctrl-group">
+        <button class="ctrl-btn" id="soundBtn">🔊 Sound On</button>
+        <button class="ctrl-btn" id="fsBtn" title="Fullscreen">⛶</button>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module">
+    import { SLREngine } from "./engine.js?v=4";
+
+    const canvas = document.getElementById("stage");
+    const stageShell = document.getElementById("stageShell");
+    const splashOverlay = document.getElementById("splashOverlay");
+    const progressFill = document.getElementById("progressFill");
+    const progressTrack = document.getElementById("progressTrack");
+    const startBtn = document.getElementById("startBtn");
+    const skipBtn = document.getElementById("skipBtn");
+    const statusSection = document.getElementById("statusSection");
+    const statusFrame = document.getElementById("statusFrame");
+    const soundBtn = document.getElementById("soundBtn");
+    const navBtns = Array.from(document.querySelectorAll("[data-sec]"));
+
+    const engine = new SLREngine(canvas, {
+      onStateChange(st) {
+        statusSection.textContent = st.section;
+        statusFrame.textContent = `Frame ${st.frame}`;
+        soundBtn.textContent = st.soundOn ? "🔊 Sound On" : "🔇 Sound Off";
+        navBtns.forEach((b) => b.classList.toggle("active", b.dataset.sec === st.section));
+      }
+    });
+
+    window.slrEngine = engine;
+
+    engine.load((p) => {
+      progressFill.style.width = `${Math.round(p * 100)}%`;
+    }).then(() => {
+      progressTrack.style.display = "none";
+      startBtn.disabled = false;
+      skipBtn.disabled = false;
+      startBtn.textContent = "▶ Play Intro";
+    });
+
+    startBtn.addEventListener("click", () => {
+      splashOverlay.classList.add("hidden");
+      engine.start(1);
+    });
+
+    skipBtn.addEventListener("click", () => {
+      splashOverlay.classList.add("hidden");
+      engine.start(50);
+    });
+
+    document.getElementById("replayBtn").addEventListener("click", () => {
+      splashOverlay.classList.add("hidden");
+      engine.start(1);
+    });
+
+    document.querySelectorAll("[data-jump]").forEach((el) => {
+      el.addEventListener("click", () => {
+        splashOverlay.classList.add("hidden");
+        const f = parseInt(el.dataset.jump, 10);
+        if (!engine.playing) engine.start(f);
+        else engine.go(f);
+      });
+    });
+
+    soundBtn.addEventListener("click", () => engine.toggleSound());
+
+    document.getElementById("fsBtn").addEventListener("click", () => {
+      if (!document.fullscreenElement) stageShell.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    });
+  </script>
+</body>
+</html>

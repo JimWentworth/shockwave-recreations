@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shape Movie — Elements of Design (Director 6 Recreation)</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <a href="../" style="color:#a4a6b0;text-decoration:none;font-size:12px;border:1px solid #2e3038;border-radius:999px;padding:3px 9px;margin-right:4px;">← Archive</a>
+        <span class="brand-dot"></span>
+        <span class="brand-title">Shape</span>
+        <span class="brand-sub">Elements of Design · Interactive Shockwave Recreation</span>
+      </div>
+      <div class="status-pill">
+        <span class="status-section" id="statusSection">The Dot</span>
+        <span class="status-frame" id="statusTrack"></span>
+        <span class="status-frame" id="statusFrame">Frame 1</span>
+      </div>
+    </header>
+
+    <main class="stage-shell" id="stageShell">
+      <canvas id="stage" width="640" height="480"></canvas>
+
+      <!-- Splash / Loader Overlay -->
+      <div class="overlay" id="splashOverlay">
+        <div class="splash-title">SHAPE</div>
+        <div class="splash-sub">The Dot · The Line · Semiotics · Gestalt &amp; Figure/Ground</div>
+        <div class="progress-track" id="progressTrack">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <button class="btn-primary" id="startBtn" disabled>Loading assets…</button>
+        <div class="splash-hint">Click Play to start with original audio · Use ← / → or on-stage arrows to navigate · ↑ / ↓ for volume</div>
+      </div>
+
+      <!-- Shape Menu Overlay (replaces external 'opening' movie) -->
+      <div class="overlay hidden" id="menuOverlay">
+        <div class="modal-card">
+          <div class="modal-kicker">Elements of Design</div>
+          <div class="modal-title">Shape Menu</div>
+          <div class="menu-grid">
+            <button class="menu-item" data-jump="1">
+              <div>
+                <div class="menu-item-title">I. The Dot</div>
+                <div class="menu-item-desc">Harmony, tension, implied lines, Seurat pointillism, halftone &amp; pixels</div>
+              </div>
+              <span class="menu-item-arrow">→</span>
+            </button>
+            <button class="menu-item" data-jump="39">
+              <div>
+                <div class="menu-item-title">II. The Line</div>
+                <div class="menu-item-desc">Vertical, horizontal, diagonal, zigzag &amp; curved line studies</div>
+              </div>
+              <span class="menu-item-arrow">→</span>
+            </button>
+            <button class="menu-item" data-jump="75">
+              <div>
+                <div class="menu-item-title">III. Semiotics</div>
+                <div class="menu-item-desc">Peirce's icon/index/symbol, Saussure's signifier &amp; signified, quizzes</div>
+              </div>
+              <span class="menu-item-arrow">→</span>
+            </button>
+            <button class="menu-item" data-jump="185">
+              <div>
+                <div class="menu-item-title">IV. Gestalt Theory</div>
+                <div class="menu-item-desc">Common fate, proximity puzzle, similarity &amp; interactive continuance</div>
+              </div>
+              <span class="menu-item-arrow">→</span>
+            </button>
+            <button class="menu-item" data-jump="205">
+              <div>
+                <div class="menu-item-title">V. Figure / Ground</div>
+                <div class="menu-item-desc">Rubin's vase, M.C. Escher, hidden Dalmatian, Magritte &amp; Del Prete</div>
+              </div>
+              <span class="menu-item-arrow">→</span>
+            </button>
+          </div>
+          <div class="modal-actions">
+            <button class="btn-ghost" id="closeMenuBtn">Resume Current Frame</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Glossary Overlay (replaces external 'glossary' movie) -->
+      <div class="overlay hidden" id="glossaryOverlay">
+        <div class="modal-card">
+          <div class="modal-kicker" id="glossaryCat">Glossary</div>
+          <div class="modal-title" id="glossaryTerm">Term</div>
+          <div class="modal-body" id="glossaryDef"></div>
+          <div class="modal-actions">
+            <button class="btn-primary" id="closeGlossaryBtn">Return to Movie</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- External Module Notice Overlay (Vision & Perception) -->
+      <div class="overlay hidden" id="visionOverlay">
+        <div class="modal-card">
+          <div class="modal-kicker">External Course Module</div>
+          <div class="modal-title">Vision &amp; Perception</div>
+          <div class="modal-body">
+            In the original Elements of Design Shockwave course, this link loaded a separate file
+            (<code>Vision Movie.dcr</code>), which is not included in <code>Shape_Movie.dcr</code>.
+          </div>
+          <div class="modal-actions">
+            <button class="btn-ghost" id="visionMenuBtn">Open Shape Menu</button>
+            <button class="btn-primary" id="closeVisionBtn">Back to Shape</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Horse Puzzle Floating Toolbar (Frame 192) -->
+      <div class="puzzle-bar hidden" id="puzzleBar">
+        <span>Drag the 15 pieces to assemble the horse</span>
+        <button class="ctrl-btn" id="resetPuzzleBtn">Reset</button>
+        <button class="ctrl-btn" id="exitPuzzleBtn">Done</button>
+      </div>
+    </main>
+
+    <footer class="controls">
+      <div class="ctrl-group">
+        <button class="ctrl-btn" id="menuBtn" title="Shape Menu (Enter)">☰ Menu</button>
+        <button class="ctrl-btn" id="prevBtn" title="Previous Marker (←)">◀ Prev</button>
+        <button class="ctrl-btn" id="pauseBtn" title="Play / Pause (Space)">❚❚ Pause</button>
+        <button class="ctrl-btn" id="nextBtn" title="Next Marker (→)">Next ▶</button>
+      </div>
+
+      <div class="ctrl-group" id="chapterBtns">
+        <button class="ctrl-btn" data-jump="1" data-sec="The Dot">Dot</button>
+        <button class="ctrl-btn" data-jump="39" data-sec="The Line">Line</button>
+        <button class="ctrl-btn" data-jump="75" data-sec="Semiotics">Semiotics</button>
+        <button class="ctrl-btn" data-jump="185" data-sec="Gestalt Theory">Gestalt</button>
+        <button class="ctrl-btn" data-jump="205" data-sec="Figure / Ground">Figure/Ground</button>
+      </div>
+
+      <div class="ctrl-group">
+        <button class="ctrl-btn" id="muteBtn" title="Mute / Unmute">🔊</button>
+        <div class="vol-bars" id="volBars" title="Volume (↑ / ↓)"></div>
+        <button class="ctrl-btn" id="fsBtn" title="Fullscreen">⛶</button>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module">
+    import { DirectorEngine } from "./engine.js?v=2";
+
+    const canvas = document.getElementById("stage");
+    const stageShell = document.getElementById("stageShell");
+    const splashOverlay = document.getElementById("splashOverlay");
+    const progressFill = document.getElementById("progressFill");
+    const progressTrack = document.getElementById("progressTrack");
+    const startBtn = document.getElementById("startBtn");
+
+    const menuOverlay = document.getElementById("menuOverlay");
+    const glossaryOverlay = document.getElementById("glossaryOverlay");
+    const visionOverlay = document.getElementById("visionOverlay");
+    const puzzleBar = document.getElementById("puzzleBar");
+
+    const statusSection = document.getElementById("statusSection");
+    const statusTrack = document.getElementById("statusTrack");
+    const statusFrame = document.getElementById("statusFrame");
+    const pauseBtn = document.getElementById("pauseBtn");
+    const muteBtn = document.getElementById("muteBtn");
+    const volBars = document.getElementById("volBars");
+    const chapterBtns = Array.from(document.querySelectorAll("#chapterBtns .ctrl-btn"));
+
+    // Build 7-step Mac OS soundLevel bars
+    for (let i = 1; i <= 7; i++) {
+      const bar = document.createElement("div");
+      bar.className = "vol-bar";
+      bar.style.height = `${4 + i * 1.4}px`;
+      bar.dataset.level = i;
+      bar.addEventListener("click", () => {
+        engine.muted = false;
+        engine.setSoundLevel(i);
+      });
+      volBars.appendChild(bar);
+    }
+
+    const engine = new DirectorEngine(canvas, {
+      onStateChange(st) {
+        statusSection.textContent = st.section;
+        statusTrack.textContent = st.track ? `♪ ${st.track}` : "";
+        statusFrame.textContent = `Frame ${st.frame}`;
+        pauseBtn.textContent = st.paused ? "▶ Play" : "❚❚ Pause";
+        muteBtn.textContent = st.muted || st.soundLevel === 0 ? "🔇" : "🔊";
+        volBars.querySelectorAll(".vol-bar").forEach((b) => {
+          const lvl = parseInt(b.dataset.level, 10);
+          b.classList.toggle("on", !st.muted && lvl <= st.soundLevel);
+        });
+        chapterBtns.forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.sec === st.section);
+        });
+      },
+      onShapeMenu() {
+        menuOverlay.classList.remove("hidden");
+      },
+      onGlossary(entry) {
+        document.getElementById("glossaryCat").textContent = `Glossary · ${entry.category}`;
+        document.getElementById("glossaryTerm").textContent = entry.term;
+        document.getElementById("glossaryDef").textContent = entry.definition;
+        glossaryOverlay.classList.remove("hidden");
+      },
+      onVisionNotice() {
+        visionOverlay.classList.remove("hidden");
+      },
+      onHorsePuzzleChange(active) {
+        puzzleBar.classList.toggle("hidden", !active);
+      }
+    });
+
+    // Expose for debugging/testing
+    window.shapeEngine = engine;
+
+    engine.load((p) => {
+      progressFill.style.width = `${Math.round(p * 100)}%`;
+    }).then(() => {
+      progressTrack.style.display = "none";
+      startBtn.disabled = false;
+      startBtn.textContent = "▶ Play Shape Movie";
+    });
+
+    startBtn.addEventListener("click", () => {
+      splashOverlay.classList.add("hidden");
+      engine.start();
+    });
+
+    function jumpTo(frame) {
+      splashOverlay.classList.add("hidden");
+      menuOverlay.classList.add("hidden");
+      glossaryOverlay.classList.add("hidden");
+      visionOverlay.classList.add("hidden");
+      engine.unlockAudio();
+      if (!engine.playing) engine.start();
+      engine.go(frame);
+    }
+
+    document.querySelectorAll("[data-jump]").forEach((el) => {
+      el.addEventListener("click", () => jumpTo(parseInt(el.dataset.jump, 10)));
+    });
+
+    document.getElementById("menuBtn").addEventListener("click", () => {
+      menuOverlay.classList.toggle("hidden");
+    });
+    document.getElementById("closeMenuBtn").addEventListener("click", () => {
+      menuOverlay.classList.add("hidden");
+    });
+    document.getElementById("closeGlossaryBtn").addEventListener("click", () => {
+      glossaryOverlay.classList.add("hidden");
+    });
+    document.getElementById("closeVisionBtn").addEventListener("click", () => {
+      visionOverlay.classList.add("hidden");
+    });
+    document.getElementById("visionMenuBtn").addEventListener("click", () => {
+      visionOverlay.classList.add("hidden");
+      menuOverlay.classList.remove("hidden");
+    });
+
+    document.getElementById("prevBtn").addEventListener("click", () => {
+      if (!engine.playing) { splashOverlay.classList.add("hidden"); engine.start(); }
+      engine.goPrevious();
+    });
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      if (!engine.playing) { splashOverlay.classList.add("hidden"); engine.start(); }
+      engine.goNext();
+    });
+    pauseBtn.addEventListener("click", () => {
+      if (!engine.playing) { splashOverlay.classList.add("hidden"); engine.start(); return; }
+      engine.togglePause();
+    });
+    muteBtn.addEventListener("click", () => engine.toggleMute());
+
+    document.getElementById("resetPuzzleBtn").addEventListener("click", () => engine.resetHorsePuzzle());
+    document.getElementById("exitPuzzleBtn").addEventListener("click", () => engine.exitHorsePuzzle());
+
+    document.getElementById("fsBtn").addEventListener("click", () => {
+      if (!document.fullscreenElement) {
+        stageShell.requestFullscreen?.();
+      } else {
+        document.exitFullscreen?.();
+      }
+    });
+  </script>
+</body>
+</html>
